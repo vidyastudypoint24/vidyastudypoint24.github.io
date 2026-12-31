@@ -822,6 +822,41 @@
     if (assignRolls(all)) localStorage.setItem('vsp_admissions', JSON.stringify(all));
     return all.filter(a => a.status === 'Approved');
   }
+  function photoCell(a) {
+    const img = a.photo && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.photo)
+      ? `<img src="${a.photo}" alt="" style="width:52px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;display:block;margin-bottom:4px;">`
+      : '<div style="width:52px;height:64px;border-radius:6px;background:#e2e8f0;color:#64748b;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:4px;">👤</div>';
+    return img + `<button class="btn btn-sm" style="background:#64748b;padding:2px 8px;" onclick="pickPhoto('${esc(a.id)}')">${a.photo ? 'Change' : 'Add Photo'}</button>`;
+  }
+  function pickPhoto(id) {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      const im = new Image();
+      im.onload = () => {
+        const W = 150, H = 190;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const g = c.getContext('2d');
+        const r = Math.max(W / im.width, H / im.height);
+        g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+        g.drawImage(im, (W - im.width * r) / 2, (H - im.height * r) / 2, im.width * r, im.height * r);
+        URL.revokeObjectURL(url);
+        const all = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
+        const a = all.find(x => x.id === id);
+        if (!a) return;
+        a.photo = c.toDataURL('image/jpeg', 0.8);
+        try { localStorage.setItem('vsp_admissions', JSON.stringify(all)); }
+        catch (e) { alert('Memory bhar gayi hai. Pehle Save (Download Backup) karke purani photos kam karein.'); return; }
+        renderStudents();
+      };
+      im.onerror = () => alert('Ye photo khul nahi paayi. Dusri photo chunein.');
+      im.src = url;
+    };
+    inp.click();
+  }
   function editRoll(id) {
     const all = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
     const a = all.find(x => x.id === id);
@@ -853,8 +888,8 @@
       ? show.map(c => {
           const rows = list.filter(a => a.className === c).sort((x, y) => (parseInt(x.roll, 10) || 0) - (parseInt(y.roll, 10) || 0));
           return `<h4 style="margin:1rem 0 0.4rem;">${esc(c)} <small style="color:var(--muted);">(${rows.length} students)</small></h4>
-          <div style="overflow-x:auto;"><table><thead><tr><th>Roll No</th><th>Student Name</th><th>Guardian</th><th>Medium</th><th>Phone</th><th>Address</th><th>Admission Date</th></tr></thead><tbody>` +
-          rows.map((a, n) => `<tr><td><b>${esc(a.roll)}</b> <button class="btn btn-sm" style="background:#64748b;padding:2px 8px;" onclick="editRoll('${esc(a.id)}')">Edit</button></td><td>${esc(a.name)}</td><td>${esc(a.father)}</td><td>${esc(a.medium)}</td><td>${esc(a.phone)}</td><td>${esc(a.address)}</td><td>${esc(a.date)}</td></tr>`).join('') +
+          <div style="overflow-x:auto;"><table><thead><tr><th>Photo</th><th>Roll No</th><th>Student Name</th><th>Guardian</th><th>Medium</th><th>Phone</th><th>Address</th><th>Admission Date</th></tr></thead><tbody>` +
+          rows.map((a, n) => `<tr><td style="white-space:nowrap;">${photoCell(a)}</td><td><b>${esc(a.roll)}</b> <button class="btn btn-sm" style="background:#64748b;padding:2px 8px;" onclick="editRoll('${esc(a.id)}')">Edit</button></td><td>${esc(a.name)}</td><td>${esc(a.father)}</td><td>${esc(a.medium)}</td><td>${esc(a.phone)}</td><td>${esc(a.address)}</td><td>${esc(a.date)}</td></tr>`).join('') +
           '</tbody></table></div>';
         }).join('')
       : '<p style="color:var(--muted);">Abhi koi approved student nahi hai. Admission Requests me Approve karte hi naam yahan aa jayega.</p>';
