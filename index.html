@@ -390,7 +390,7 @@
       <!-- Fees Record -->
       <div id="students-pane" class="card" style="display:none;">
         <h3>Student List (Class wise)</h3>
-        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:0.75rem;">Jin students ka admission Approve ho gaya hai, wo yahan class ke hisaab se dikhte hain.</p>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:0.75rem;">Jin students ka admission Approve ho gaya hai, wo yahan class ke hisaab se dikhte hain. Approve karte hi Roll No. apne aap mil jata hai (Edit se badal sakte ho).</p>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
           <select id="stu-class" onchange="renderStudents()" style="max-width:240px;"><option value="all">All Classes</option></select>
           <button class="btn btn-sm" onclick="exportStudents()">Download CSV</button>
@@ -810,8 +810,28 @@
 
   // Student list (class wise) from approved admissions
   const CLASS_ORDER = ['Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9 (SEBA/CBSE)','Class 10 (HSLC/CBSE)','Class 11','Class 12','B.A. Hindi Honours'];
+  function assignRolls(all) {
+    let max = 0;
+    all.forEach(a => { const n = parseInt(a.roll, 10); if (n > max) max = n; });
+    let changed = false;
+    all.forEach(a => { if (a.status === 'Approved' && !a.roll) { a.roll = String(++max); changed = true; } });
+    return changed;
+  }
   function approvedStudents() {
-    return JSON.parse(localStorage.getItem('vsp_admissions') || '[]').filter(a => a.status === 'Approved');
+    const all = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
+    if (assignRolls(all)) localStorage.setItem('vsp_admissions', JSON.stringify(all));
+    return all.filter(a => a.status === 'Approved');
+  }
+  function editRoll(id) {
+    const all = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
+    const a = all.find(x => x.id === id);
+    if (!a) return;
+    const v = (prompt('Roll number likhein: ' + a.name, a.roll || '') || '').trim();
+    if (!v) return;
+    if (all.some(x => x.id !== id && x.status === 'Approved' && String(x.roll) === v)) { alert('Ye roll number kisi aur student ke paas hai.'); return; }
+    a.roll = v;
+    localStorage.setItem('vsp_admissions', JSON.stringify(all));
+    renderStudents();
   }
   function sortedClasses(list) {
     const set = [...new Set(list.map(a => a.className))];
@@ -831,10 +851,10 @@
     const show = sel.value === 'all' ? classes : [sel.value];
     document.getElementById('students-list').innerHTML = show.length
       ? show.map(c => {
-          const rows = list.filter(a => a.className === c).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+          const rows = list.filter(a => a.className === c).sort((x, y) => (parseInt(x.roll, 10) || 0) - (parseInt(y.roll, 10) || 0));
           return `<h4 style="margin:1rem 0 0.4rem;">${esc(c)} <small style="color:var(--muted);">(${rows.length} students)</small></h4>
-          <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Student Name</th><th>Guardian</th><th>Medium</th><th>Phone</th><th>Address</th><th>Admission Date</th></tr></thead><tbody>` +
-          rows.map((a, n) => `<tr><td>${n + 1}</td><td>${esc(a.name)}</td><td>${esc(a.father)}</td><td>${esc(a.medium)}</td><td>${esc(a.phone)}</td><td>${esc(a.address)}</td><td>${esc(a.date)}</td></tr>`).join('') +
+          <div style="overflow-x:auto;"><table><thead><tr><th>Roll No</th><th>Student Name</th><th>Guardian</th><th>Medium</th><th>Phone</th><th>Address</th><th>Admission Date</th></tr></thead><tbody>` +
+          rows.map((a, n) => `<tr><td><b>${esc(a.roll)}</b> <button class="btn btn-sm" style="background:#64748b;padding:2px 8px;" onclick="editRoll('${esc(a.id)}')">Edit</button></td><td>${esc(a.name)}</td><td>${esc(a.father)}</td><td>${esc(a.medium)}</td><td>${esc(a.phone)}</td><td>${esc(a.address)}</td><td>${esc(a.date)}</td></tr>`).join('') +
           '</tbody></table></div>';
         }).join('')
       : '<p style="color:var(--muted);">Abhi koi approved student nahi hai. Admission Requests me Approve karte hi naam yahan aa jayega.</p>';
@@ -842,15 +862,16 @@
   function exportStudents() {
     const list = approvedStudents();
     const rows = [];
-    sortedClasses(list).forEach(c => list.filter(a => a.className === c).sort((x, y) => String(x.name).localeCompare(String(y.name)))
-      .forEach((a, n) => rows.push([c, n + 1, a.name, a.father, a.medium, a.phone, a.address, a.date])));
-    csvDownload('student-list-classwise.csv', [['Class','No','Student','Guardian','Medium','Phone','Address','Admission Date']].concat(rows));
+    sortedClasses(list).forEach(c => list.filter(a => a.className === c).sort((x, y) => (parseInt(x.roll, 10) || 0) - (parseInt(y.roll, 10) || 0))
+      .forEach(a => rows.push([c, a.roll, a.name, a.father, a.medium, a.phone, a.address, a.date])));
+    csvDownload('student-list-classwise.csv', [['Class','Roll No','Student','Guardian','Medium','Phone','Address','Admission Date']].concat(rows));
   }
 
   function setAdmStatus(i, status) {
     const list = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
     if (!list[i]) return;
     list[i].status = status;
+    if (status === 'Approved') assignRolls(list);
     localStorage.setItem('vsp_admissions', JSON.stringify(list));
     renderAdminData();
   }
