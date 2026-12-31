@@ -346,8 +346,14 @@
           <h2 style="margin:0;">Admin Dashboard</h2>
           <span style="font-size:0.85rem; color:var(--muted);">Manage Admissions & Student Marksheets</span>
         </div>
-        <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="saveBackup()">💾 Save (Download Backup)</button>
+          <button class="btn" onclick="document.getElementById('restore-file').click()">Restore Backup</button>
+          <input type="file" id="restore-file" accept=".json,application/json" style="display:none;" onchange="restoreBackup(this)" />
+          <button class="btn btn-danger" onclick="logoutAdmin()">Logout</button>
+        </div>
       </div>
+      <div id="backup-msg" class="msg"></div>
 
       <div class="tabs">
         <button class="tab-btn active" onclick="switchAdminTab('adm-records', this)">Admission Requests <span id="pend-count"></span></button>
@@ -741,6 +747,34 @@
         </tr>`;
         }).join('')
       : '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No marksheets yet.</td></tr>';
+  }
+
+  const BACKUP_KEYS = ['vsp_admissions', 'vsp_fees', 'vsp_notices', 'vsp_marksheets'];
+  function saveBackup() {
+    const data = { app: 'vidya-study-point', saved: new Date().toISOString() };
+    BACKUP_KEYS.forEach(k => { data[k] = JSON.parse(localStorage.getItem(k) || '[]'); });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'vidya-study-point-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    showMsg('backup-msg', 'Backup file download ho gayi. Isse phone me sambhal kar rakhna.', 'success');
+  }
+  function restoreBackup(input) {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (d.app !== 'vidya-study-point') throw new Error('bad');
+        if (!confirm('Backup restore karne se abhi ka data badal jaayega. Aage badhein?')) return;
+        BACKUP_KEYS.forEach(k => { if (Array.isArray(d[k])) localStorage.setItem(k, JSON.stringify(d[k])); });
+        renderAdminData(); renderNotices();
+        showMsg('backup-msg', 'Backup restore ho gaya.', 'success');
+      } catch (e) { showMsg('backup-msg', 'Ye sahi backup file nahi hai.', 'error'); }
+      input.value = '';
+    };
+    r.readAsText(f);
   }
 
   function setAdmStatus(i, status) {
