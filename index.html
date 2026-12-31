@@ -118,6 +118,7 @@
 
     .notice { border-left: 5px solid var(--accent); }
     .notice h3 { margin: 0 0 0.25rem; color: var(--primary); }
+    .notice div:not(.meta) { white-space: pre-line; }
     .notice .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; }
     .notice.old { opacity: 0.6; border-left-color: #94a3b8; }
     .team { text-align: center; }
@@ -519,10 +520,28 @@
 
   // Public notices (shown to everyone). Dates are dd/mm/yyyy.
   const NOTICES = [
-    { date: '30/12/2026', title: 'Naya Admission / नए प्रवेश', text: 'Vidya Study Point mein naye admission 01/01/2027 se 31/03/2027 tak chalenge. Admission ki last date 31/03/2027 hai.', audience: 'Sabhi classes / All classes', expiry: '31/03/2027' },
-    { date: '30/12/2026', title: 'Naye Saal ki Chhutti / नववर्ष अवकाश', text: '01/01/2027 (Naye Saal) ko coaching band rahegi. Sabhi ko Naye Saal ki shubhkamnayein aur aashirwad.', audience: 'Sabhi classes / All classes', expiry: '01/01/2027' },
-    { date: '30/12/2026', title: 'साप्ताहिक परीक्षा – हिंदी / Weekly Test – Hindi', text: 'Aaj (30/12/2026) 3:00 PM se 4:00 PM tak Hindi ka weekly test hoga. Class 6 aur Class 7 ke students ke liye.', audience: 'Class 6 aur Class 7', expiry: '30/12/2026' }
-  ];
+    {
+        "date": "30/12/2026",
+        "title": "नए प्रवेश | New Admissions",
+        "text": "विद्या स्टडी पॉइंट में नए प्रवेश 01/01/2027 से 31/03/2027 तक खुले रहेंगे। प्रवेश की अंतिम तिथि 31/03/2027 है। इच्छुक विद्यार्थी शीघ्र संपर्क करें: 6206604478 (WhatsApp)।\n\nNew admissions at Vidya Study Point are open from 01/01/2027 to 31/03/2027. The last date for admission is 31/03/2027. Interested students are requested to contact us at the earliest: 6206604478 (WhatsApp).",
+        "audience": "सभी कक्षाएँ | All Classes",
+        "expiry": "31/03/2027"
+    },
+    {
+        "date": "30/12/2026",
+        "title": "नववर्ष अवकाश | New Year Holiday",
+        "text": "नववर्ष के अवसर पर 01/01/2027 को कोचिंग बंद रहेगी। सभी विद्यार्थियों एवं अभिभावकों को नववर्ष की हार्दिक शुभकामनाएँ।\n\nCoaching will remain closed on 01/01/2027 on the occasion of New Year. We extend our warm New Year wishes to all students and parents.",
+        "audience": "सभी कक्षाएँ | All Classes",
+        "expiry": "01/01/2027"
+    },
+    {
+        "date": "30/12/2026",
+        "title": "साप्ताहिक परीक्षा – हिंदी | Weekly Test – Hindi",
+        "text": "कक्षा 6 एवं कक्षा 7 के विद्यार्थियों की हिंदी की साप्ताहिक परीक्षा 30/12/2026 को अपराह्न 3:00 बजे से 4:00 बजे तक आयोजित की जाएगी। सभी विद्यार्थी समय पर उपस्थित रहें।\n\nThe weekly Hindi test for Class 6 and Class 7 students will be held on 30/12/2026 from 3:00 PM to 4:00 PM. All students are requested to be present on time.",
+        "audience": "कक्षा 6 एवं 7 | Class 6 & 7",
+        "expiry": "30/12/2026"
+    }
+];
 
   function parseDMY(d) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d || ''); return m ? new Date(+m[3], +m[2]-1, +m[1], 23, 59, 59) : null; }
   function isoToDMY(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
