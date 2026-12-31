@@ -358,6 +358,7 @@
 
       <div class="tabs">
         <button class="tab-btn active" onclick="switchAdminTab('adm-records', this)">Admission Requests <span id="pend-count"></span></button>
+        <button class="tab-btn" onclick="switchAdminTab('students-pane', this)">Student List (Class wise)</button>
         <button class="tab-btn" onclick="switchAdminTab('fees-pane', this)">Fees Record</button>
         <button class="tab-btn" onclick="switchAdminTab('notice-pane', this)">Notices</button>
         <button class="tab-btn" onclick="switchAdminTab('add-marks', this)">Add / Manage Marksheets</button>
@@ -387,6 +388,16 @@
       </div>
 
       <!-- Fees Record -->
+      <div id="students-pane" class="card" style="display:none;">
+        <h3>Student List (Class wise)</h3>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:0.75rem;">Jin students ka admission Approve ho gaya hai, wo yahan class ke hisaab se dikhte hain.</p>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <select id="stu-class" onchange="renderStudents()" style="max-width:240px;"><option value="all">All Classes</option></select>
+          <button class="btn btn-sm" onclick="exportStudents()">Download CSV</button>
+        </div>
+        <div id="students-list"></div>
+      </div>
+
       <div id="fees-pane" class="card" style="display:none;">
         <h3>Fees Record</h3>
         <div id="fees-msg" class="msg"></div>
@@ -720,7 +731,7 @@
   }
 
   function switchAdminTab(id, btn) {
-    ['adm-records', 'fees-pane', 'notice-pane', 'add-marks'].forEach(p => {
+    ['adm-records', 'students-pane', 'fees-pane', 'notice-pane', 'add-marks'].forEach(p => {
       document.getElementById(p).style.display = p === id ? 'block' : 'none';
     });
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -750,6 +761,7 @@
         </tr>`; }).join('')
       : '<tr><td colspan="9" style="text-align:center; color:var(--muted);">No admission requests.</td></tr>';
 
+    renderStudents();
     renderFees();
     renderAdminNotices();
 
@@ -794,6 +806,45 @@
       input.value = '';
     };
     r.readAsText(f);
+  }
+
+  // Student list (class wise) from approved admissions
+  const CLASS_ORDER = ['Class 1','Class 2','Class 3','Class 4','Class 5','Class 6','Class 7','Class 8','Class 9 (SEBA/CBSE)','Class 10 (HSLC/CBSE)','Class 11','Class 12','B.A. Hindi Honours'];
+  function approvedStudents() {
+    return JSON.parse(localStorage.getItem('vsp_admissions') || '[]').filter(a => a.status === 'Approved');
+  }
+  function sortedClasses(list) {
+    const set = [...new Set(list.map(a => a.className))];
+    return set.sort((x, y) => {
+      const ix = CLASS_ORDER.indexOf(x), iy = CLASS_ORDER.indexOf(y);
+      return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy) || String(x).localeCompare(String(y));
+    });
+  }
+  function renderStudents() {
+    const list = approvedStudents();
+    const sel = document.getElementById('stu-class');
+    const cur = sel.value;
+    const classes = sortedClasses(list);
+    sel.innerHTML = '<option value="all">All Classes (' + list.length + ')</option>' +
+      classes.map(c => '<option value="' + esc(c) + '">' + esc(c) + ' (' + list.filter(a => a.className === c).length + ')</option>').join('');
+    sel.value = classes.includes(cur) ? cur : 'all';
+    const show = sel.value === 'all' ? classes : [sel.value];
+    document.getElementById('students-list').innerHTML = show.length
+      ? show.map(c => {
+          const rows = list.filter(a => a.className === c).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+          return `<h4 style="margin:1rem 0 0.4rem;">${esc(c)} <small style="color:var(--muted);">(${rows.length} students)</small></h4>
+          <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>Student Name</th><th>Guardian</th><th>Medium</th><th>Phone</th><th>Address</th><th>Admission Date</th></tr></thead><tbody>` +
+          rows.map((a, n) => `<tr><td>${n + 1}</td><td>${esc(a.name)}</td><td>${esc(a.father)}</td><td>${esc(a.medium)}</td><td>${esc(a.phone)}</td><td>${esc(a.address)}</td><td>${esc(a.date)}</td></tr>`).join('') +
+          '</tbody></table></div>';
+        }).join('')
+      : '<p style="color:var(--muted);">Abhi koi approved student nahi hai. Admission Requests me Approve karte hi naam yahan aa jayega.</p>';
+  }
+  function exportStudents() {
+    const list = approvedStudents();
+    const rows = [];
+    sortedClasses(list).forEach(c => list.filter(a => a.className === c).sort((x, y) => String(x.name).localeCompare(String(y.name)))
+      .forEach((a, n) => rows.push([c, n + 1, a.name, a.father, a.medium, a.phone, a.address, a.date])));
+    csvDownload('student-list-classwise.csv', [['Class','No','Student','Guardian','Medium','Phone','Address','Admission Date']].concat(rows));
   }
 
   function setAdmStatus(i, status) {
