@@ -116,6 +116,27 @@
     }
     .tab-btn.active { background: var(--primary); color: white; }
 
+    .notice { border-left: 5px solid var(--accent); }
+    .notice h3 { margin: 0 0 0.25rem; color: var(--primary); }
+    .notice .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; }
+    .notice.old { opacity: 0.6; border-left-color: #94a3b8; }
+    .team { text-align: center; }
+    .avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--primary-light)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; margin: 0 auto 0.75rem; }
+    .role { color: var(--primary-light); font-weight: 600; font-size: 0.92rem; }
+    .contact-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
+    .contact-row:last-child { border-bottom: none; }
+    a { color: var(--primary-light); }
+    .st { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .st.pending { background: #fef3c7; color: #92400e; }
+    .st.approved, .st.paid { background: #dcfce7; color: #166534; }
+    .st.rejected, .st.due { background: #fee2e2; color: #991b1b; }
+    .st.part { background: #dbeafe; color: #1e3a8a; }
+    .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; margin: 0 0.15rem 0.15rem 0; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; }
+    .stat b { display: block; font-size: 1.25rem; color: var(--primary); }
+    .stat span { font-size: 0.78rem; color: var(--muted); }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1.5rem 1rem 2rem; }
     @media print {
       header, nav, .no-print { display: none !important; }
       body { background: white; }
@@ -137,6 +158,9 @@
       <button onclick="showSection('home')" id="nav-home" class="active">Home</button>
       <button onclick="showSection('admission')" id="nav-admission">Online Admission</button>
       <button onclick="showSection('report')" id="nav-report">Student Report Card</button>
+      <button onclick="showSection('notice')" id="nav-notice">Notice Board</button>
+      <button onclick="showSection('team')" id="nav-team">Our Team</button>
+      <button onclick="showSection('contact')" id="nav-contact">Contact Us</button>
       <button onclick="showSection('admin')" id="nav-admin">Admin Login</button>
     </nav>
   </div>
@@ -151,6 +175,8 @@
       <button class="btn btn-accent" onclick="showSection('admission')">Apply for Admission</button>
       <button class="btn" style="background:rgba(255,255,255,0.2); margin-left:0.5rem;" onclick="showSection('report')">Check Marksheet</button>
     </div>
+
+    <div id="home-notices"></div>
 
     <div class="grid-2">
       <div class="card">
@@ -244,6 +270,56 @@
     <div id="marksheet-result"></div>
   </section>
 
+  <!-- NOTICE BOARD -->
+  <section id="notice" class="section">
+    <div class="card">
+      <h2>Notice Board / सूचना पट्ट</h2>
+      <p style="color:var(--muted); margin-top:-0.5rem;">Vidya Study Point ke saare notice yahan milenge.</p>
+    </div>
+    <div id="notice-list"></div>
+  </section>
+
+  <!-- OUR TEAM -->
+  <section id="team" class="section">
+    <div class="card">
+      <h2>Our Partners & Team</h2>
+      <p style="color:var(--muted); margin-top:-0.5rem;">Vidya Study Point ko chalane wale log.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card team">
+        <div class="avatar">B</div>
+        <h3>Bikash Kumar Sahani</h3>
+        <div class="role">Founder</div>
+      </div>
+      <div class="card team">
+        <div class="avatar">R</div>
+        <h3>Ravi Upadhyaya</h3>
+        <div class="role">Co-Founder</div>
+      </div>
+      <div class="card team">
+        <div class="avatar">A</div>
+        <h3>Alok</h3>
+        <div class="role">Vice Principal</div>
+        <div style="font-size:0.9rem; color:var(--muted);">Mathematics & General Science Teacher</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT US -->
+  <section id="contact" class="section">
+    <div class="card">
+      <h2>Contact Us</h2>
+      <div class="contact-row"><span>💬</span><div><strong>WhatsApp:</strong> <a href="https://wa.me/916206604478" target="_blank" rel="noopener">6206604478</a></div></div>
+      <div class="contact-row"><span>📞</span><div><strong>Phone:</strong> <a href="tel:+919395598256">+91 93955 98256</a></div></div>
+      <div class="contact-row"><span>📞</span><div><strong>Phone:</strong> <a href="tel:+917002640600">+91 70026 40600</a></div></div>
+      <div class="contact-row"><span>✉️</span><div><strong>E-mail:</strong> <a href="mailto:bkbk5910@gmail.com">bkbk5910@gmail.com</a></div></div>
+      <div class="contact-row"><span>📍</span><div><strong>Address:</strong> East Point Tower, Bamunimaidam, Guwahati, Assam</div></div>
+      <div style="margin-top:1rem;">
+        <a class="btn btn-success" href="https://wa.me/916206604478" target="_blank" rel="noopener" style="text-decoration:none;">WhatsApp par message karein</a>
+      </div>
+    </div>
+  </section>
+
   <!-- ADMIN SECTION -->
   <section id="admin" class="section">
     <!-- Login View -->
@@ -274,24 +350,84 @@
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchAdminTab('adm-records', this)">Admission Records</button>
+        <button class="tab-btn active" onclick="switchAdminTab('adm-records', this)">Admission Requests <span id="pend-count"></span></button>
+        <button class="tab-btn" onclick="switchAdminTab('fees-pane', this)">Fees Record</button>
+        <button class="tab-btn" onclick="switchAdminTab('notice-pane', this)">Notices</button>
         <button class="tab-btn" onclick="switchAdminTab('add-marks', this)">Add / Manage Marksheets</button>
       </div>
 
       <!-- Tab 1: Admission Records -->
       <div id="adm-records" class="card">
-        <h3>Student Admission Records</h3>
+        <h3>Admission Requests</h3>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <select id="adm-filter" onchange="renderAdminData()" style="max-width:200px;">
+            <option value="all">All</option><option value="Pending">Pending</option>
+            <option value="Approved">Approved</option><option value="Rejected">Rejected</option>
+          </select>
+          <button class="btn btn-sm" onclick="exportAdmissions()">Download CSV</button>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>ID</th><th>Date</th><th>Student Name</th><th>Guardian</th>
-                <th>Class</th><th>Medium</th><th>Phone</th><th>Action</th>
+                <th>Class</th><th>Medium</th><th>Phone</th><th>Status</th><th>Action</th>
               </tr>
             </thead>
             <tbody id="admissions-tbody"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Fees Record -->
+      <div id="fees-pane" class="card" style="display:none;">
+        <h3>Fees Record</h3>
+        <div id="fees-msg" class="msg"></div>
+        <div class="stats">
+          <div class="stat"><b id="st-collected">0</b><span>Total collected (Rs)</span></div>
+          <div class="stat"><b id="st-pending">0</b><span>Total pending (Rs)</span></div>
+          <div class="stat"><b id="st-count">0</b><span>Records</span></div>
+        </div>
+        <form id="feesForm">
+          <div class="grid-2">
+            <div class="form-group"><label>Student Name *</label><input type="text" id="f-name" required /></div>
+            <div class="form-group"><label>Roll No / Admission ID</label><input type="text" id="f-roll" /></div>
+            <div class="form-group"><label>Class</label><input type="text" id="f-class" placeholder="e.g. Class 7" /></div>
+            <div class="form-group"><label>Fee for (Month / Purpose) *</label><input type="text" id="f-month" required placeholder="e.g. January 2027" /></div>
+            <div class="form-group"><label>Total Fee (Rs) *</label><input type="number" id="f-total" min="0" required /></div>
+            <div class="form-group"><label>Amount Paid (Rs) *</label><input type="number" id="f-paid" min="0" required /></div>
+            <div class="form-group"><label>Payment Mode</label>
+              <select id="f-mode"><option>Cash</option><option>Online / UPI</option><option>Bank Transfer</option></select></div>
+            <div class="form-group"><label>Date</label><input type="date" id="f-date" /></div>
+          </div>
+          <button type="submit" class="btn btn-success">Save Fee Record</button>
+          <button type="button" class="btn btn-sm" style="margin-left:0.5rem;" onclick="exportFees()">Download CSV</button>
+        </form>
+        <hr style="margin:1.5rem 0; border:none; border-top:1px solid var(--border);" />
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Student</th><th>Class</th><th>For</th><th>Total</th><th>Paid</th><th>Balance</th><th>Mode</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="fees-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Notices -->
+      <div id="notice-pane" class="card" style="display:none;">
+        <h3>Notices</h3>
+        <p style="font-size:0.85rem; color:var(--muted);">Yahan jo notice add karoge wo sirf isi phone/browser par dikhega. Sabhi students ko dikhane ke liye notice mujhe (Hyv) WhatsApp par bhejo, main website me daal dunga.</p>
+        <div id="notice-msg" class="msg"></div>
+        <form id="noticeForm">
+          <div class="form-group"><label>Title *</label><input type="text" id="n-title" required /></div>
+          <div class="form-group"><label>Notice *</label><textarea id="n-text" rows="3" required></textarea></div>
+          <div class="grid-2">
+            <div class="form-group"><label>For (Class / All)</label><input type="text" id="n-aud" placeholder="Sabhi classes" /></div>
+            <div class="form-group"><label>Valid till (optional)</label><input type="date" id="n-exp" /></div>
+          </div>
+          <button type="submit" class="btn btn-success">Add Notice</button>
+        </form>
+        <hr style="margin:1.5rem 0; border:none; border-top:1px solid var(--border);" />
+        <div id="admin-notices"></div>
       </div>
 
       <!-- Tab 2: Add & Manage Marksheets -->
@@ -348,6 +484,10 @@
   </section>
 </main>
 
+<footer>
+  © Vidya Study Point, Bamunimaidam, Guwahati • WhatsApp <a href="https://wa.me/916206604478" target="_blank" rel="noopener">6206604478</a>
+</footer>
+
 <script>
   // Initial Sample Data if empty
   if (!localStorage.getItem('vsp_marksheets')) {
@@ -369,6 +509,38 @@
   }
   if (!localStorage.getItem('vsp_admissions')) {
     localStorage.setItem('vsp_admissions', JSON.stringify([]));
+  }
+
+  // Public notices (shown to everyone). Dates are dd/mm/yyyy.
+  const NOTICES = [
+    { date: '30/12/2026', title: 'Naya Admission / नए प्रवेश', text: 'Vidya Study Point mein naye admission 01/01/2027 se 31/03/2027 tak chalenge. Admission ki last date 31/03/2027 hai.', audience: 'Sabhi classes / All classes', expiry: '31/03/2027' },
+    { date: '30/12/2026', title: 'Naye Saal ki Chhutti / नववर्ष अवकाश', text: '01/01/2027 (Naye Saal) ko coaching band rahegi. Sabhi ko Naye Saal ki shubhkamnayein aur aashirwad.', audience: 'Sabhi classes / All classes', expiry: '01/01/2027' },
+    { date: '30/12/2026', title: 'साप्ताहिक परीक्षा – हिंदी / Weekly Test – Hindi', text: 'Aaj (30/12/2026) 3:00 PM se 4:00 PM tak Hindi ka weekly test hoga. Class 6 aur Class 7 ke students ke liye.', audience: 'Class 6 aur Class 7', expiry: '30/12/2026' }
+  ];
+
+  function parseDMY(d) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d || ''); return m ? new Date(+m[3], +m[2]-1, +m[1], 23, 59, 59) : null; }
+  function isoToDMY(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
+  function allNotices() {
+    const local = JSON.parse(localStorage.getItem('vsp_notices') || '[]');
+    return local.concat(NOTICES);
+  }
+  function noticeHTML(n, withDelete, idx) {
+    const exp = parseDMY(n.expiry);
+    const old = exp && exp < new Date();
+    return `<div class="card notice ${old ? 'old' : ''}">
+      <h3>${esc(n.title)}</h3>
+      <div class="meta">${esc(n.date)}${n.audience ? ' • ' + esc(n.audience) : ''}${old ? ' • Expired' : ''}</div>
+      <div>${esc(n.text)}</div>
+      ${withDelete ? `<button class="btn btn-danger btn-sm" style="margin-top:0.6rem;" onclick="deleteNotice(${idx})">Delete</button>` : ''}
+    </div>`;
+  }
+  function renderNotices() {
+    const all = allNotices();
+    const active = all.filter(n => { const e = parseDMY(n.expiry); return !e || e >= new Date(); });
+    document.getElementById('notice-list').innerHTML = all.length ? all.map(n => noticeHTML(n)).join('') : '<div class="card">Abhi koi notice nahi hai.</div>';
+    document.getElementById('home-notices').innerHTML = active.length
+      ? '<div class="card" style="border-left:5px solid var(--accent);"><h3>📢 Latest Notice</h3>' + active.slice(0, 3).map(n => `<p style="margin:0.4rem 0;"><strong>${esc(n.title)}</strong><br><span style="font-size:0.9rem;">${esc(n.text)}</span></p>`).join('') + '<button class="btn btn-sm" onclick="showSection(\'notice\')">Saare notice dekhein</button></div>'
+      : '';
   }
 
   const ADMIN_USER = 'admin';
@@ -395,6 +567,13 @@
     }
   }
 
+  function csvDownload(name, rows) {
+    const csv = rows.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+
   function showMsg(id, text, type) {
     const el = document.getElementById(id);
     el.textContent = text;
@@ -415,12 +594,17 @@
       medium: document.getElementById('a-medium').value,
       phone: document.getElementById('a-phone').value.trim(),
       dob: document.getElementById('a-dob').value,
-      address: document.getElementById('a-address').value.trim()
+      address: document.getElementById('a-address').value.trim(),
+      status: 'Pending'
     };
     list.unshift(newAdm);
     localStorage.setItem('vsp_admissions', JSON.stringify(list));
     this.reset();
-    showMsg('adm-msg', `Admission submitted successfully! Your Application ID is ${newAdm.id}.`, 'success');
+    const wa = 'https://wa.me/916206604478?text=' + encodeURIComponent(
+      `Admission Request (${newAdm.id})\nName: ${newAdm.name}\nGuardian: ${newAdm.father}\nClass: ${newAdm.className}\nMedium: ${newAdm.medium}\nPhone: ${newAdm.phone}\nAddress: ${newAdm.address}`);
+    const box = document.getElementById('adm-msg');
+    box.className = 'msg success';
+    box.innerHTML = `Admission form save ho gaya. Application ID: <strong>${esc(newAdm.id)}</strong>.<br>Admission pakka karne ke liye neeche button se hume WhatsApp par details bhejein.<br><a class="btn btn-accent" style="margin-top:0.6rem; text-decoration:none;" href="${wa}" target="_blank" rel="noopener">WhatsApp par bhejein</a>`;
   });
 
   // Student Marksheet Search
@@ -511,8 +695,9 @@
   }
 
   function switchAdminTab(id, btn) {
-    document.getElementById('adm-records').style.display = id === 'adm-records' ? 'block' : 'none';
-    document.getElementById('add-marks').style.display = id === 'add-marks' ? 'block' : 'none';
+    ['adm-records', 'fees-pane', 'notice-pane', 'add-marks'].forEach(p => {
+      document.getElementById(p).style.display = p === id ? 'block' : 'none';
+    });
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
@@ -520,14 +705,28 @@
   // Admin tables
   function renderAdminData() {
     const adms = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
-    document.getElementById('admissions-tbody').innerHTML = adms.length
-      ? adms.map((a, i) => `
+    const filt = document.getElementById('adm-filter').value;
+    const pend = adms.filter(a => (a.status || 'Pending') === 'Pending').length;
+    document.getElementById('pend-count').textContent = pend ? '(' + pend + ')' : '';
+    const shown = adms.map((a, i) => ({ a, i })).filter(x => filt === 'all' || (x.a.status || 'Pending') === filt);
+    document.getElementById('admissions-tbody').innerHTML = shown.length
+      ? shown.map(({ a, i }) => {
+          const st = a.status || 'Pending';
+          return `
         <tr>
           <td>${esc(a.id)}</td><td>${esc(a.date)}</td><td>${esc(a.name)}</td><td>${esc(a.father)}</td>
           <td>${esc(a.className)}</td><td>${esc(a.medium)}</td><td>${esc(a.phone)}</td>
-          <td><button class="btn btn-danger" onclick="deleteAdmission(${i})">Delete</button></td>
-        </tr>`).join('')
-      : '<tr><td colspan="8" style="text-align:center; color:var(--muted);">No admission records yet.</td></tr>';
+          <td><span class="st ${st.toLowerCase()}">${st}</span></td>
+          <td>
+            ${st !== 'Approved' ? `<button class="btn btn-success btn-sm" onclick="setAdmStatus(${i}, 'Approved')">Approve</button>` : ''}
+            ${st !== 'Rejected' ? `<button class="btn btn-danger btn-sm" onclick="setAdmStatus(${i}, 'Rejected')">Reject</button>` : ''}
+            <button class="btn btn-sm" style="background:#64748b;" onclick="deleteAdmission(${i})">Delete</button>
+          </td>
+        </tr>`; }).join('')
+      : '<tr><td colspan="9" style="text-align:center; color:var(--muted);">No admission requests.</td></tr>';
+
+    renderFees();
+    renderAdminNotices();
 
     const marks = JSON.parse(localStorage.getItem('vsp_marksheets') || '[]');
     document.getElementById('marksheets-tbody').innerHTML = marks.length
@@ -543,6 +742,106 @@
         }).join('')
       : '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No marksheets yet.</td></tr>';
   }
+
+  function setAdmStatus(i, status) {
+    const list = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
+    if (!list[i]) return;
+    list[i].status = status;
+    localStorage.setItem('vsp_admissions', JSON.stringify(list));
+    renderAdminData();
+  }
+
+  function exportAdmissions() {
+    const list = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
+    csvDownload('admissions.csv', [['ID','Date','Student','Guardian','Class','Medium','Phone','DOB','Address','Status']]
+      .concat(list.map(a => [a.id, a.date, a.name, a.father, a.className, a.medium, a.phone, a.dob, a.address, a.status || 'Pending'])));
+  }
+
+  // ---- Fees
+  function renderFees() {
+    const list = JSON.parse(localStorage.getItem('vsp_fees') || '[]');
+    let collected = 0, pending = 0;
+    document.getElementById('fees-tbody').innerHTML = list.length
+      ? list.map((f, i) => {
+          const bal = Math.max(0, f.total - f.paid);
+          collected += f.paid; pending += bal;
+          const st = bal === 0 ? 'Paid' : (f.paid > 0 ? 'Part' : 'Due');
+          return `<tr>
+            <td>${esc(f.date)}</td><td>${esc(f.name)}${f.roll ? '<br><small>' + esc(f.roll) + '</small>' : ''}</td><td>${esc(f.className)}</td><td>${esc(f.month)}</td>
+            <td>${f.total}</td><td>${f.paid}</td><td>${bal}</td><td>${esc(f.mode)}</td>
+            <td><span class="st ${st.toLowerCase()}">${st}</span></td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteFee(${i})">Delete</button></td>
+          </tr>`; }).join('')
+      : '<tr><td colspan="10" style="text-align:center; color:var(--muted);">No fee records yet.</td></tr>';
+    document.getElementById('st-collected').textContent = collected;
+    document.getElementById('st-pending').textContent = pending;
+    document.getElementById('st-count').textContent = list.length;
+  }
+  function deleteFee(i) {
+    if (!confirm('Delete this fee record?')) return;
+    const list = JSON.parse(localStorage.getItem('vsp_fees') || '[]');
+    list.splice(i, 1);
+    localStorage.setItem('vsp_fees', JSON.stringify(list));
+    renderFees();
+  }
+  function exportFees() {
+    const list = JSON.parse(localStorage.getItem('vsp_fees') || '[]');
+    csvDownload('fees.csv', [['Date','Student','Roll/ID','Class','For','Total','Paid','Balance','Mode']]
+      .concat(list.map(f => [f.date, f.name, f.roll, f.className, f.month, f.total, f.paid, Math.max(0, f.total - f.paid), f.mode])));
+  }
+  document.getElementById('f-date').valueAsDate = new Date();
+  document.getElementById('feesForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const total = Number(document.getElementById('f-total').value);
+    const paid = Number(document.getElementById('f-paid').value);
+    if (paid > total) { showMsg('fees-msg', 'Paid amount total fee se zyada nahi ho sakta.', 'error'); return; }
+    const iso = document.getElementById('f-date').value;
+    const list = JSON.parse(localStorage.getItem('vsp_fees') || '[]');
+    list.unshift({
+      name: document.getElementById('f-name').value.trim(),
+      roll: document.getElementById('f-roll').value.trim(),
+      className: document.getElementById('f-class').value.trim(),
+      month: document.getElementById('f-month').value.trim(),
+      total, paid,
+      mode: document.getElementById('f-mode').value,
+      date: iso ? isoToDMY(iso) : new Date().toLocaleDateString('en-IN')
+    });
+    localStorage.setItem('vsp_fees', JSON.stringify(list));
+    this.reset();
+    document.getElementById('f-date').valueAsDate = new Date();
+    renderFees();
+    showMsg('fees-msg', 'Fee record saved.', 'success');
+  });
+
+  // ---- Admin notices (this device only)
+  function renderAdminNotices() {
+    const local = JSON.parse(localStorage.getItem('vsp_notices') || '[]');
+    document.getElementById('admin-notices').innerHTML = local.length
+      ? '<h4>Is device par add kiye gaye notice</h4>' + local.map((n, i) => noticeHTML(n, true, i)).join('')
+      : '<p style="color:var(--muted);">Is device par abhi koi notice add nahi hai.</p>';
+  }
+  function deleteNotice(i) {
+    if (!confirm('Delete this notice?')) return;
+    const list = JSON.parse(localStorage.getItem('vsp_notices') || '[]');
+    list.splice(i, 1);
+    localStorage.setItem('vsp_notices', JSON.stringify(list));
+    renderNotices(); renderAdminNotices();
+  }
+  document.getElementById('noticeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const list = JSON.parse(localStorage.getItem('vsp_notices') || '[]');
+    list.unshift({
+      date: new Date().toLocaleDateString('en-GB'),
+      title: document.getElementById('n-title').value.trim(),
+      text: document.getElementById('n-text').value.trim(),
+      audience: document.getElementById('n-aud').value.trim(),
+      expiry: isoToDMY(document.getElementById('n-exp').value)
+    });
+    localStorage.setItem('vsp_notices', JSON.stringify(list));
+    this.reset();
+    renderNotices(); renderAdminNotices();
+    showMsg('notice-msg', 'Notice add ho gaya (sirf is device par).', 'success');
+  });
 
   function deleteAdmission(i) {
     if (!confirm('Delete this admission record?')) return;
@@ -588,6 +887,7 @@
     renderAdminData();
     showMsg('marks-msg', 'Marksheet saved.', 'success');
   });
+  renderNotices();
 </script>
 </body>
 </html>
