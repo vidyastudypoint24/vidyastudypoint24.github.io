@@ -145,6 +145,22 @@
       .card { box-shadow: none; border: none; padding: 0; }
       .marksheet-box { border: 2px solid #000; }
     }
+
+    #doc-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 9999; overflow: auto; padding: 1rem; }
+    #doc-overlay .doc-actions { max-width: 720px; margin: 0 auto 0.6rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    #doc-paper { max-width: 720px; margin: 0 auto; background: #fff; color: #111; padding: 1.5rem; border: 2px solid #1e293b; border-radius: 6px; font-size: 0.95rem; }
+    #doc-paper h2 { text-align: center; margin: 0; }
+    #doc-paper .dsub { text-align: center; color: #475569; font-size: 0.85rem; margin-bottom: 0.6rem; }
+    #doc-paper .dtitle { text-align: center; font-weight: 700; letter-spacing: 1px; margin: 0.8rem 0; padding: 4px; border-top: 1px solid #94a3b8; border-bottom: 1px solid #94a3b8; }
+    #doc-paper table { width: 100%; border-collapse: collapse; }
+    #doc-paper td, #doc-paper th { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+    #doc-paper .sign { display: flex; justify-content: space-between; margin-top: 2.5rem; font-size: 0.85rem; }
+    @media print {
+      body.doc-open > *:not(#doc-overlay) { display: none !important; }
+      #doc-overlay { position: static; background: none; padding: 0; overflow: visible; }
+      #doc-overlay .doc-actions { display: none; }
+      #doc-paper { border: 2px solid #000; max-width: none; }
+    }
   </style>
 </head>
 <body>
@@ -420,6 +436,7 @@
           </div>
           <button type="submit" class="btn btn-success">Save Fee Record</button>
           <button type="button" class="btn btn-sm" style="margin-left:0.5rem;" onclick="exportFees()">Download CSV</button>
+          <button type="button" class="btn btn-accent btn-sm" style="margin-left:0.5rem;" onclick="pendingFeesList()">Pending Fees List</button>
         </form>
         <hr style="margin:1.5rem 0; border:none; border-top:1px solid var(--border);" />
         <div class="table-wrap">
@@ -756,6 +773,7 @@
           <td>
             ${st !== 'Approved' ? `<button class="btn btn-success btn-sm" onclick="setAdmStatus(${i}, 'Approved')">Approve</button>` : ''}
             ${st !== 'Rejected' ? `<button class="btn btn-danger btn-sm" onclick="setAdmStatus(${i}, 'Rejected')">Reject</button>` : ''}
+            <button class="btn btn-accent btn-sm" onclick="admissionReceipt(${i})">Receipt</button>
             <button class="btn btn-sm" style="background:#64748b;" onclick="deleteAdmission(${i})">Delete</button>
           </td>
         </tr>`; }).join('')
@@ -930,13 +948,80 @@
             <td>${esc(f.date)}</td><td>${esc(f.name)}${f.roll ? '<br><small>' + esc(f.roll) + '</small>' : ''}</td><td>${esc(f.className)}</td><td>${esc(f.month)}</td>
             <td>${f.total}</td><td>${f.paid}</td><td>${bal}</td><td>${esc(f.mode)}</td>
             <td><span class="st ${st.toLowerCase()}">${st}</span></td>
-            <td><button class="btn btn-danger btn-sm" onclick="deleteFee(${i})">Delete</button></td>
+            <td style="white-space:nowrap;"><button class="btn btn-success btn-sm" onclick="feeReceipt(${i})">Receipt</button>
+              ${bal > 0 ? `<button class="btn btn-accent btn-sm" onclick="remindFee(${i})">Remind</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="deleteFee(${i})">Delete</button></td>
           </tr>`; }).join('')
       : '<tr><td colspan="10" style="text-align:center; color:var(--muted);">No fee records yet.</td></tr>';
     document.getElementById('st-collected').textContent = collected;
     document.getElementById('st-pending').textContent = pending;
     document.getElementById('st-count').textContent = list.length;
   }
+  // Receipts (print / Save as PDF)
+  const INST = { name: 'Vidya Study Point', addr: 'Ananda Nagar, Near Vishal Market, FCI Gate By Lane 03, Guwahati - 21', ph: 'WhatsApp: 6206604478' };
+  function showDoc(title, body) {
+    closeDoc();
+    const d = document.createElement('div');
+    d.id = 'doc-overlay';
+    d.innerHTML = `<div class="doc-actions"><button class="btn btn-success" onclick="window.print()">Print / Save as PDF</button><button class="btn" style="background:#64748b;" onclick="closeDoc()">Close</button></div>
+      <div id="doc-paper"><h2>${INST.name}</h2><div class="dsub">${esc(INST.addr)}<br>${INST.ph}</div><div class="dtitle">${esc(title)}</div>${body}</div>`;
+    document.body.appendChild(d);
+    document.body.classList.add('doc-open');
+    document.title = title;
+  }
+  function closeDoc() {
+    const d = document.getElementById('doc-overlay');
+    if (d) d.remove();
+    document.body.classList.remove('doc-open');
+    document.title = 'Vidya Study Point | Admission & Report Card Portal';
+  }
+  function rows2(pairs) {
+    return '<table>' + pairs.map(p => `<tr><th style="width:38%;background:#f1f5f9;">${esc(p[0])}</th><td>${esc(p[1] || '-')}</td></tr>`).join('') + '</table>';
+  }
+  function admissionReceipt(i) {
+    const a = JSON.parse(localStorage.getItem('vsp_admissions') || '[]')[i];
+    if (!a) return;
+    let amt = prompt('Admission fee ki raashi (Rs) likhein. Khaali chhodo to receipt me nahi aayegi:', '');
+    amt = (amt || '').trim();
+    const pairs = [['Application / Admission ID', a.id], ['Roll No.', a.roll || ''], ['Admission Date', a.date], ['Student Name', a.name],
+      ['Guardian Name', a.father], ['Class / Course', a.className], ['Medium / Board', a.medium], ['Phone', a.phone], ['Address', a.address],
+      ['Admission Status', a.status || 'Pending']];
+    if (amt) pairs.push(['Admission Fee Received', 'Rs ' + amt]);
+    showDoc('ADMISSION RECEIPT', rows2(pairs) + '<div class="sign"><span>Guardian Signature</span><span>Authorised Signatory</span></div>');
+  }
+  function feeReceipt(i) {
+    const f = JSON.parse(localStorage.getItem('vsp_fees') || '[]')[i];
+    if (!f) return;
+    const bal = Math.max(0, f.total - f.paid);
+    showDoc('FEE RECEIPT', rows2([['Receipt No.', 'FEE-' + String(i + 1).padStart(4, '0')], ['Date', f.date], ['Student Name', f.name], ['Roll No.', f.roll || ''],
+      ['Class', f.className], ['Fee For', f.month], ['Total Fee', 'Rs ' + f.total], ['Amount Paid', 'Rs ' + f.paid], ['Balance Due', 'Rs ' + bal],
+      ['Payment Mode', f.mode], ['Status', bal === 0 ? 'Paid in full' : 'Balance pending']]) +
+      '<div class="sign"><span>Guardian Signature</span><span>Authorised Signatory</span></div>');
+  }
+  function phoneFor(f) {
+    const adms = JSON.parse(localStorage.getItem('vsp_admissions') || '[]');
+    const a = adms.find(x => (f.roll && String(x.roll) === String(f.roll)) || String(x.name).toLowerCase() === String(f.name).toLowerCase());
+    return a && a.phone ? String(a.phone).replace(/\D/g, '').slice(-10) : '';
+  }
+  function remindFee(i) {
+    const f = JSON.parse(localStorage.getItem('vsp_fees') || '[]')[i];
+    if (!f) return;
+    const bal = Math.max(0, f.total - f.paid);
+    const msg = `Namaste, Vidya Study Point ki taraf se yaad dilana hai ki ${f.name} (${f.className || ''}) ki ${f.month} ki fees Rs ${bal} baaki hai. Kripya jald jama karein. Dhanyavaad.`;
+    const ph = phoneFor(f);
+    window.open('https://wa.me/' + (ph ? '91' + ph : '') + '?text=' + encodeURIComponent(msg), '_blank');
+  }
+  function pendingFeesList() {
+    const list = JSON.parse(localStorage.getItem('vsp_fees') || '[]');
+    const due = list.map((f, i) => ({ f, bal: Math.max(0, f.total - f.paid) })).filter(x => x.bal > 0);
+    if (!due.length) { alert('Koi pending fees nahi hai.'); return; }
+    const total = due.reduce((t, x) => t + x.bal, 0);
+    const today = new Date().toLocaleDateString('en-IN');
+    showDoc('PENDING FEES LIST', `<p>Date: ${esc(today)}</p><table><thead><tr><th>#</th><th>Student</th><th>Class</th><th>For</th><th>Total</th><th>Paid</th><th>Pending</th></tr></thead><tbody>` +
+      due.map((x, n) => `<tr><td>${n + 1}</td><td>${esc(x.f.name)}${x.f.roll ? ' (' + esc(x.f.roll) + ')' : ''}</td><td>${esc(x.f.className)}</td><td>${esc(x.f.month)}</td><td>${x.f.total}</td><td>${x.f.paid}</td><td><b>${x.bal}</b></td></tr>`).join('') +
+      `<tr><th colspan="6" style="text-align:right;">Total Pending</th><th>Rs ${total}</th></tr></tbody></table>`);
+  }
+
   function deleteFee(i) {
     if (!confirm('Delete this fee record?')) return;
     const list = JSON.parse(localStorage.getItem('vsp_fees') || '[]');
