@@ -161,6 +161,20 @@
       #doc-overlay .doc-actions { display: none; }
       #doc-paper { border: 2px solid #000; max-width: none; }
     }
+
+    /* New Year banner (Home) */
+    .ny-card { padding: 0; overflow: hidden; border-top: 4px solid var(--accent); }
+    .ny-card img { display: block; width: 100%; max-width: 100%; height: auto; }
+    .ny-body { padding: 1.1rem 1.5rem 1.3rem; }
+    .ny-body h2 { margin: 0 0 0.35rem; }
+    .ny-body p { margin: 0 0 0.5rem; color: var(--text); }
+    .ny-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.7rem; }
+    .ny-actions .btn { text-decoration: none; }
+    @media (max-width: 560px) {
+      .ny-body { padding: 0.9rem 1rem 1.1rem; }
+      .ny-body h2 { font-size: 1.15rem; }
+      .ny-actions .btn { flex: 1 1 100%; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -186,6 +200,19 @@
 <main>
   <!-- HOME SECTION -->
   <section id="home" class="section active">
+    <div class="card ny-card" id="newyear-banner">
+      <img src="newyear-banner.png" alt="Happy New Year 2027 - New Year Admission Offers - Vidya Study Point Official" width="1200" height="500" />
+      <div class="ny-body">
+        <h2>New Year Admission Offers &amp; Wishes</h2>
+        <p>Wishing all our students and parents a Happy and Successful New Year 2027!</p>
+        <p>Special New Year admission offers available, contact us for details.</p>
+        <div class="ny-actions">
+          <button class="btn btn-accent" onclick="showSection('admission')">Apply Now</button>
+          <a class="btn btn-success" href="https://wa.me/916206604478" target="_blank" rel="noopener">WhatsApp Us</a>
+        </div>
+      </div>
+    </div>
+
     <div class="card hero">
       <h2>Admissions Open (2026–27)</h2>
       <p>Quality coaching for SEBA & CBSE (Classes 1 to 12) and B.A. Hindi Honours in Hindi & English mediums at Ananda Nagar, Near Vishal Market, Guwahati.</p>
